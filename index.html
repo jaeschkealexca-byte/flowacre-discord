@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flowacre</title>
+<meta name="robots" content="noindex">
+<!-- Flowacre in Discord: Discord's Activity starts here (with its frame_id in the address) and goes
+     on to the game, keeping the address's values. Everyone else goes to the real website. -->
+<script>
+if (/[?&]frame_id=/.test(location.search)) location.replace("play/" + location.search);
+else location.replace("https://flowacre.net/");
+</script>
+</head>
+<body><p><a href="https://flowacre.net/">flowacre.net</a></p></body>
+</html>

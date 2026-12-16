@@ -1,0 +1,51 @@
+/* The game's loading screen (play/index.html) in the website's look instead of Godot's dark one:
+   the sky colour, the name in Alex's letters, her purple for the bar. make_site.sh links this
+   file into the game's page and adds the name above the bar. */
+
+@font-face {
+	font-family: "Pixelify Sans";
+	src: url("../fonts/PixelifySans-VariableFont.ttf") format("truetype");
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+body { background-color: #b3bdf2; color: #46305a; }
+
+#status {
+	background-color: #b3bdf2;
+	font-family: "Pixelify Sans", system-ui, sans-serif;
+	font-variant-ligatures: none;
+}
+
+/* Godot's own picture stays out */
+#status-splash { display: none; }
+
+#fa-loading { text-align: center; padding: 0 20px; }
+#fa-loading .pxtitle-art { display: block; max-width: 100%; height: auto; margin: 0 auto; fill: #5c6b96; }
+#fa-loading p { margin: 18px 0 0; font-size: 22px; }
+
+/* the bar: a light face in a dark frame, filling up in purple */
+#status-progress {
+	position: static;
+	width: min(480px, 70%);
+	height: 18px;
+	margin: 26px auto 0;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 3px solid #2b1d3a;
+	border-radius: 0;
+	background: #fbfcff;
+	overflow: hidden;
+}
+#status-progress::-webkit-progress-bar { background: #fbfcff; }
+#status-progress::-webkit-progress-value { background: #7b5da6; }
+#status-progress::-moz-progress-bar { background: #7b5da6; }
+
+#status-notice {
+	background-color: #fbfcff;
+	border: 3px solid #2b1d3a;
+	border-radius: 0;
+	color: #46305a;
+	font-family: inherit;
+	margin-top: 20px;
+}

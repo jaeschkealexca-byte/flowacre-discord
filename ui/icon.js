@@ -1,0 +1,51 @@
+// The tab's little picture: Alex's seedling in front of her sky of the hour (Alex, 16 Dec 2026:
+// 6:45, 12:00, 15:00, 17:30, 20:30 and a night seedling with the moon), by the visitor's own clock.
+// The six pictures are 48 x 48 pixels. They live in this file (PNGs in the repository go through
+// Git LFS); make_site.sh writes them out as ui/icons/sprout-<key>.png, and the tab gets those real
+// files: Safari keeps a picture that a script hands over as data, and only takes a file.
+// Load this file without defer, right after <link id="fa-icon" rel="icon" ...> in <head>: it sets
+// that link while the page is still being read, so every browser takes it as the page's own icon.
+// After that it looks again every minute (Chrome and Firefox follow; Safari at the next visit).
+// Made from her art: radish_px_2 (the seedling), farm_grass, sky/day_0645, _1200, _1500, _1730,
+// _2030. The night one is her sky of 1:00 with her moon as the game draws it then (night_sky.gd:
+// MOON_PATH, a disc of 28.5 art pixels in #fffffb, behind her clouds), the whole sky at half size.
+(function () {
+	"use strict";
+	// from this hour on (24-hour clock, the visitor's own time) : which picture
+	var FROM = [[0, "night"], [5.5, "0645"], [9, "1200"], [13.5, "1500"], [16.5, "1730"], [19, "2030"], [22, "night"]];
+	var PNG = {
+		"night": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADaUlEQVR4Xu2Zz2sTQRTHd1t/pUViWwOJiMYIUijFi7R4qFA9+D946c27Fy+evXjx4slbz/4FHjRiDqL0UkpBPIQoYgLR1hCS+oMa+W5429nJm9mZ3Ulsih8INN2Zed/ve29md4nvacjPrvR010dFY6fiq2KxFzjhtepzr1i6PSrNLJyRiIHDkvE4RCMTNHhcxANRa2hgXAkMjFP25Y45NuzM17+91IYozN1MJcEfVvbjhMskNeLcgK3wtEacbuK04oHtGs4M2AbWYbOWEwM2AU0xXTO1AdNASTBZO5UBkwBpiYuRysBh4GgYePj4tXUy40rrEl2soAIP7t1wGW+kHI0WGmf+V+BfM/YVcPZC4/vHw2L0er+VhTEdZ4oTAxB16/7VMCa+cyZMx9mQuIXoDQqirt+94nW/74VxYUbMNJDFYzzmyeM4dG9riQ1wqExw4tNCTw+pXylxm6cqgKkzmYi2F482I+0lmnzz9IN2v4C4d2XjPQDHqkcO9LvcCuKeIGBGRLfZTUldAcA9bMltA/G2guOyD5zsAS4QxFLGhyXemQGxV5F5+oD5zJ3wFDI5cUz6XsR4DxCNnYqyPUngYvFcMGar9mVgrMoEKmbSMjJWBiCexNmSz/ZPp9zMDDuVjOVnV6yWNjYgi586dZIN1P3x02vu7obXLs8thX9DvDwP48FB1SpWJrSnkNwuYvZlIZOTJ7z9/V+BGDLRaPXvzsg+J54gEwTXeqrK+Lm1VfZ3sOZ6ObZdVCYgCCK4tlFVIA6sl1tbNdsDonibgO1OOwiAOcvzl7yP9UYk8zCGD60pZl7VklRRFQP3AZV4tAiJEwWQKBIjCrlYyEe+y/MInXgRaJMxvpGhv8kEGZEhIRgnjhWRxZqIxxjV6TdwCqHPGpKy0tta8B/apCrhIqqxZF7euGRYN48j+JlVtZFFyIQI1zamcHPpJKsuFyPLdD6d9ZYWtrx324ve9IWv4bXmetk3vg+Ii3JmdMiC4oBgDjIhEhiAE6rCwum6t90uOBWUBIgFyDpHt/ws6J7IJob4YZF0bRiZyHYiRshcxACq4Eo8xOKz1+o//5B4+m6CmPlr56uRKa+evA+1sqJNNrUOCKWgaEcY2Phc8jLZgxf/OLDGn9Z0sGkxH4aobURYA0QaI2TCVjiHrjv+AsBvgrMyX2ZBAAAAAElFTkSuQmCC",
+		"0645": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC7klEQVR4Xu2Yv2sUQRTHZyVRjCLGE0msciIHFiIiJFWQYJEyWATR/yB/gE3ASsi/cI29RQRJmUJSpNJGgoVyiJdKRXPmh6hohMh3wtu8ffdmbvZ2z83CfuAgl53Z/Xznvdm9u8h4WFk/OPAd/1/MTUeR61rqgeMiLtGCJAIcV3FfkBN0sCzygLvGAcqKDVCm1ZcdU/oKRGVcfU7pK1AFKJqqAkVTVaBoqgoUTVWBoqkqUDRVBYpmKC+Buemj3wdW1t2/xoSOCyWXAJBaaN6Ir4n3WojQcWnIvAcgdf9xw+xs/YqvizB8pYGUx3jMk+PSkjkAxxVCk8+LzAHQKk8ftVQfqgRvLx4S83z7JYRc9gAkZCtwaaK5sJFwyioPBvarhGwbyOchLMncQi4gSys+KHmQSwtxZCvdPvvANM1G/P+8q5A6QMhtb/baZZtp9e3HrgK55vcbLFUAXJzk0tKonbZT6pdG1akULG2Q4ABS/vzIKVVk5+dv0/6yHR+bGp+M/4a8nIfxgBbG9RR34b0LyXLz1Zciw8Mnzf7+H3sdCtHqHD6dsfqaPEEhCK31XJWJ6osz6iev9tJaz3ZxhYAQJLS2cVWgFzhffXGma5jaQlw+zQW/7n63F8Cce7fq5vXm58TKIxhedE6+8q6WpIq66HoOuOTRIiTHBUiKZLjIzYmxxHs5j/DJc+AmCX6Qob8pBAWRkAjG8bEcKRsijzGuu19XC6HP5EezydVN60Cb1CXOcY2l8HLjUmDfPA37Ncq1kTkUgqO1TSjaXLqTvZqdSJzmW+uimZ96Y5ZfXjcXGlvxsfbSWhT8HOAn1cL4kEK9gLAGheDYAEhCVbgz+sm82B7PVagfIAuw6hq7z5Zt9yQ2MeQHRb/nRpCh2o9EEAqXCIAq5CUPWbz2Ooeff0ie3ofAV/7u1Q+JKU8evotdVemQTe0DonRRtCMCPH9/xZyrHX3x7wXO8bdzxm5azEcgahuOGoDIEoRCpBXX8HXHPxdAXAUfen8yAAAAAElFTkSuQmCC",
+		"1200": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC8UlEQVR4Xu2Yv2sUQRTHZyX+QI0iEpPCaIpDLiLaJCBoEVALm2uuSaGIXcDOPySNhQELCy3SpLnGRstAIBaJiAlyhaiIMegRFPEXJHwH3ubN3JvZ2ds9Nwv7gYPc7czO5zvv7W7uIuVhYW1723f8f9EcjyLXWuKBvSJuIwUxAuxVcV+QfXSwLPKAu8YByooOUKbdtzum9BWIyrj7nNJXoApQNFUFiqaqQNFUFSiaqgJFU1WgaKoKFM1AXgLN8d3fBxbW3L/GhI4LJZcAkLr/4nK8Jt5LIULHpSHzNQCpu08uqs6nn/G6CMN3GtjyGI959ri0ZA7AcYWQ5PMicwC0yuPbr0QfqgRvLx4S83zXSwi5XAOQsFuBSxOz15YMp6zyoG+/SthtA/k8hG0yt5ALyNKO90se5NJCHLuVbhy7p2bVUvx53lVIHSDktteYGNOZWi/fdRXINb/XYKkCYHGSS8v5kSN6Su30kDiVgqUNEhzAlj9x9JAo0vnxS7U/bsbHrp6div+GvD0P4wFtjOsp7sIbIKRdiP0HDqq/f35rQYhSiMFTo3r3JXmA8RSCgkjruioT1eYa4n9e7ZlWYrvYu0khIIT+l9rGVYEkcL7aXKNrmFgBLp9mwS/ftuJdvTNVV8vrH4ydRzC86Jx8510tCfg4m67ngEseu0sl5wIkRYtwkcn6qPHenkf45DlwSwzgAv1NISiIDYlgHB/LsWVD5DHGdffraiH02RvL7Mr8W/0JQkhIEq6xFN5uCwrsmyehv0a5LmQOheBIbROKNJduAovT54zTfF0dVreuL6unzyfVyUsb8bH2TCsKfg7wk0phfNhCSUBYgkJwdAAkoSrcHHqvnm2eyVWoFyALsOsSnYePdPcYdyHI94tez40gAyPfjSAUzgiAKuQlD1m8tjYO61OSPL0Pge/89IV1Y8qD5krsKkqHXNQ+IEqLoh0RYP51XR0f3v3inwTO8e/zoL5oMR+BqG04YgAiSxAKkVZcwtcdO7/2U1y3mdIVAAAAAElFTkSuQmCC",
+		"1500": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADfElEQVR4Xu2ZPWgUQRTHZ2P8wFNUQkj8jGCQIBILPRAUCahFRK6xSWEQu9TWYiHa2lgYsLCIReogplAbQRDOgAYJQU5QY0Ji0DPoSfy6k/+Gt3k792Z3dm/Py8L94OB2d97M///em929xFEBXH9aqQRd/19cO+U4prXEC2tFuI5kxGdgrQoPMtJCF9MiHnCtnoG04hpIU/b1jkl9BZw0Zp+T+go0DTSaZgUaTbMCjaZZgUaT+gq0NiqDV4/O+Za+ObFTVeTfVyIUb/0upC+oc2Nil1UuaplHig01ELZgFCNR5tITYoo1GoiymI2JOPORiaDYuhgAPINxxNsibuI4C7Zkdntrlkuz3nd9LtO4uCRyF4KoK0+OexpwDBN6H5vGPXyb8WLPHShF8lLzcwCiLo/0quLcD29hmMF5nn1dPMYjjlcEwAw3FEbNBjiSCSCJD8PWRJWBqP2PVrk3OCnqoUrw9uImEfdg8qvRCzdBleHn/pZVMnsAJvRW4KKJW6ef+8QGiSekStC5s12lZAwAfufBAud7t7smyAjE2wiOwqP3mWT3AG1CALGU8XqIJ5xyaTbRP6HrrTSeH1H92UFvwaSrEOk5UFmeUevaVu/3JnLH9ruXxl68qxqC1pKIa8zKAIQDiCdxUTnUufKw6t7TLoaSsahGrAxI4nds2SQKKX5fVoWPi961k1193neI1+MwHlBiYCSKicA9oPczz74uZP2Gjer3r5+uGDIxNb/yWoDsS+IJMkFIrWcy5XQP58RNXBgaC20XkwkIggipbUwVCAPzdQ/nqoaJLcTFR1nw05cldwHEXOrrUfnpGV/mYQwfmpNn3tSSVFETVa8SJvFoERLHBZAoEsOFZHv2+o71OCJIPAfadKxf5tDfZIKM6JAQjONjObpYG/EYY7r7VbUQ+mxKU3Zi9I17hjapSTjHNJbM6xuXDAfFSbj/ZjVtZA6Z4EhtY4sUS3eyZwMHfdN8ftWhLp7Jq/uPs6rtyIJ3rTA05lg/B/ikkpkgdEFhQLAEmeC4BuCEqtDf/kGNL+5LVFAcIBYg6xLFO3fd7vFtYoivF3HnhpHWzm8+I2TOZwBVSEo8xOKztLDZnZLE07ENPPMDh6d9IbcvvPS0iqJtNnUQEEqLoh1hYPR1j9rWsfrDPwzM8Wd+q7tpEQ9D1DYc0QBRixEyEVW4RFB3/APCX7Kidg0iqgAAAABJRU5ErkJggg==",
+		"1730": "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",
+		"2030": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADoklEQVR4Xu2Zz2sTQRTHd22klZbgD4i1SKnUqlAURVHwR4/13EshJy/evXj2UP8Cz3rxFOgl5wZPrQiWgmIR1FqUIrEGxBIaa9GqfCe89e3kzWQmu20S8At72N2Z9z7feW8mIQkDiyanCn9s7/dKpWI+NOUSX3QKuC7JSMxAp4LbjOyjl90CD3HWyEC3ShnoptXXO6brKxAmWf0bo2PGzltYXTG+02WLQzLFa8mAS8JmiSGfOKZ44f27S+rDymXFWkloSpxWrGgPIKApqO2dq3jsJPB65aIKSEJVkibbTYHPegp1MjxVwmqgG/TfQLuVOZ39bWR4W20skG28TVKsNJSxBWkVVhKPlaaZtuwBmElrcdpigJSGibYagJJWo+0GklajYwxQNXxlPYV8NH3vcjR8dmbROLXZOLSU6ymFsakYANTNO2cjaNxLJlzHuZigAyBxCwHq+q2TQW1jKzIAM3ylIR0e4zFPH+cifnolNsBlMiHBN5N0xEonVmIDaJWnj9+LPFQJ3l7cJObZ9gs3IRmCUtkDgNBbgUOT5h4sx4za4F2P13B2ZnFXfsDV2wbwLsC+ilXg0YtVr/m3L4wax1NVUAkJ3ieXLY8y4BOMi8+jJHorjfdNB3PBcvR8cqrgtUicTzKS8YUvFfMiQKn47/H54WPq5uXa54axpvkuxoiVG/HaxEhOcL4ayvapKbmDhwwLUF8YVyNkwvkY1eH7e3vFC6psfFMXdOrwxQgY8Po8EhYGl6lCuqga1p8W9WB89QHC1ZPZH+z8+qke1ba3lYFy9Ye6x+oTvCSM55JaT6oMqhDm8hPiMVopzDdtF5MJAAFCaht9jg5vEuLl8hMNr8U9wOF9ElZrmyoB5lwbGwk+fFmPrTxgcVFMDq/n4bKZbNgDJni0CMFxAIKiJBzkxNHB2L0+j2SD5wKbLudNjP4mE2REF4FgHB/LpcO6wGOM6fRraCH0WVkjG1taU09ok5rAuUxjybzeFmTYNk+S+pvVtJG5yITUmy6rqEtqOTrJVi4Nx4ZvfjoSXD3zOnj2ZjwYOP41elcpzIfOH2Q8qGTGJh2omQAsiUxwKQNwQlU4N7AevNocTBWoFQEWwqpL+r5QVN0T28SA3y21GhtGerK1mBEyFzOAKqQFD1hcW9X69x+Cp3sX8ZW/MvQxNuXJw3cRqwjtsqltAiglRTvCwPPySHAgW/9q4SLE2Kn2q02L+TBEbcMlGiAlMUImfMEl2brjL3MuuFrlEYo+AAAAAElFTkSuQmCC"
+	};
+	var here = document.currentScript ? document.currentScript.src : location.href;
+	var shown = "";
+	function pick(d) {
+		var h = d.getHours() + d.getMinutes() / 60, key = FROM[0][1];
+		for (var i = 0; i < FROM.length; i++) if (h >= FROM[i][0]) key = FROM[i][1];
+		return key;
+	}
+	function file(key) { return new URL("icons/sprout-" + key + ".png", here).href; }
+	function show() {
+		var key = pick(new Date());
+		if (key === shown) return;
+		shown = key;
+		var links = document.querySelectorAll('link[rel~="icon"]');
+		if (!links.length) {
+			var made = document.createElement("link");
+			made.rel = "icon";
+			(document.head || document.documentElement).appendChild(made);
+			links = [made];
+		}
+		for (var i = 0; i < links.length; i++) {
+			links[i].type = "image/png";
+			links[i].href = file(key);
+		}
+	}
+	window.FlowacreIcon = { pick: pick, show: show, file: file, PNG: PNG };
+	show();
+	setInterval(show, 60000);
+})();

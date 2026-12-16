@@ -1,0 +1,427 @@
+/* The website's look: the game's own colours, Alex's letters and buttons (ui/pixel.js), her
+   mail and presents window as the frame of every box (ui/window.svg). */
+
+/* Pixelify Sans by Stefie Justprince, SIL Open Font License 1.1 (fonts/OFL.txt): served from this
+   site, no font service */
+@font-face {
+	font-family: "Pixelify Sans";
+	src: url("../fonts/PixelifySans-VariableFont.ttf") format("truetype");
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+:root {
+	--sky: #b3bdf2;        /* the game's start page */
+	--slate: #5c6b96;      /* the game's title */
+	--purple: #7b5da6;     /* farm screen frames */
+	--purple-mid: #6a4d80;
+	--purple-dark: #553d68;
+	--face: #c3c6f9;       /* farm screen window face */
+	--light: #fbfcff;
+	--ink: #46305a;        /* text */
+	--line: #2b1d3a;       /* outlines */
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { margin: 0; }
+
+body {
+	background: var(--sky);
+	color: var(--ink);
+	font-family: "Pixelify Sans", system-ui, sans-serif;
+	font-size: 19px;
+	line-height: 1.45;
+	/* the font's "fi" ligature looks like an "A" */
+	font-variant-ligatures: none;
+	font-feature-settings: "liga" 0, "clig" 0;
+}
+
+a { color: var(--ink); }
+
+/* ---- the bar at the top ---------------------------------------------------------------- */
+
+.topbar {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	max-width: 1040px;
+	margin: 0 auto;
+	padding: 16px 20px;
+}
+
+.topbar .logo { line-height: 0; text-decoration: none; }
+.topbar .logo .pxtitle-art { fill: var(--slate); }
+
+.topbar nav {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	margin-left: auto;
+}
+
+.topbar nav a:not(.pxbtn) {
+	font-size: 18px;
+	text-decoration: none;
+}
+
+.topbar nav a:not(.pxbtn):hover { text-decoration: underline; }
+
+main {
+	max-width: 1040px;
+	margin: 0 auto;
+	padding: 8px 20px 24px;
+}
+
+/* ---- her letters and her button ----------------------------------------------------------- */
+
+.pxtitle-art { display: block; max-width: 100%; height: auto; }
+
+/* her button (ui/calendar/pixel/pixel_button.gd) in the farm screen's purples, no red: resting a
+   light face with purple letters, under the mouse a purple face with white letters, pressed one
+   pixel lower and darker, without the lip */
+.pxbtn {
+	display: inline-block;
+	padding: 0;
+	border: 0;
+	background: none;
+	line-height: 0;
+	text-decoration: none;
+	cursor: pointer;
+	vertical-align: middle;
+	font: inherit;
+	color: var(--ink);
+}
+
+.pxbtn-art { display: block; }
+.pxbtn .bd { fill: var(--purple); }
+.pxbtn .lip { fill: var(--line); }
+.pxbtn .face { fill: var(--light); }
+.pxbtn .ink { fill: var(--purple-dark); }
+.pxbtn .down { display: none; }
+.pxbtn:hover .face, .pxbtn:focus-visible .face { fill: var(--purple); }
+.pxbtn:hover .ink, .pxbtn:focus-visible .ink, .pxbtn:active .ink { fill: #fff; }
+.pxbtn:active .face { fill: var(--purple-mid); }
+.pxbtn:active .up { display: none; }
+.pxbtn:active .down { display: inline; }
+.pxbtn:focus { outline: none; }
+.pxbtn:focus-visible { outline: 2px dashed var(--line); outline-offset: 4px; }
+.pxbtn[disabled], .pxbtn.off { opacity: 0.5; cursor: default; }
+
+/* ---- windows: her mail and presents panel (ui/window.svg, from her mailbox.txt), 2 screen
+   pixels for one of hers; her corners stay, the middle stretches ----------------------------- */
+
+.window {
+	border: 30px solid transparent;
+	border-image: url("window.svg") 15 fill / 30px stretch;
+	padding: 2px 10px 6px;
+}
+
+.window > h2 {
+	margin: -6px 0 14px;
+	font-size: 24px;
+	font-weight: 700;
+	text-align: center;
+}
+
+section.window { margin-top: 34px; }
+
+/* ---- the first screen -------------------------------------------------------------------- */
+
+.hero {
+	text-align: center;
+	padding: 18px 0 6px;
+}
+
+.hero h1 { margin: 0; line-height: 0; display: flex; justify-content: center; }
+.hero h1 .pxtitle-art { fill: var(--slate); }
+
+.tagline { margin: 16px 0 0; font-size: 23px; }
+
+.badge {
+	display: inline-block;
+	margin-top: 14px;
+	padding: 2px 12px;
+	background: var(--face);
+	border: 2px solid var(--line);
+	border-radius: 4px;
+	font-size: 15px;
+}
+
+.hero .start { margin: 30px 0 10px; }
+
+.small { margin: 0; font-size: 15px; opacity: 0.85; }
+/* the two download buttons, side by side (one under the other on a phone) */
+.downloads { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 18px 0; }
+
+/* ---- what is it --------------------------------------------------------------------------- */
+
+.features {
+	display: grid;
+	gap: 18px 34px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+	padding: 0 8px;
+	list-style: none;
+}
+
+.features b { display: block; font-size: 20px; }
+
+/* ---- pictures ----------------------------------------------------------------------------- */
+
+/* a slide show (ui/slides.js). Without JavaScript the pictures stand one under the other and the
+   bar stays away; with it they lie on top of each other and only the one that is "on" shows. */
+.slides { max-width: 560px; margin: 0 auto; }   /* Alex, 7 Dec 2026: 880 was "zu groß" */
+.slides:focus { outline: none; }
+.slides:focus-visible { outline: 2px dashed var(--line); outline-offset: 6px; }
+
+.slides-stage { display: grid; gap: 20px; }
+.slides-stage figure { margin: 0; min-width: 0; }
+
+.slides-stage img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 3px solid var(--line);
+	border-radius: 6px;
+}
+
+.slides-stage figcaption { margin-top: 8px; font-size: 16px; text-align: center; }
+
+.slides-bar { display: none; }
+
+.slides.is-live .slides-stage { gap: 0; }
+.slides.is-live .slides-stage figure {
+	grid-area: 1 / 1;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+.slides.is-live .slides-stage figure.on {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity 0.6s ease, visibility 0s;
+}
+
+.slides.is-live .slides-bar {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 18px;
+	margin-top: 10px;
+}
+
+.slides-dots { display: flex; gap: 8px; }
+
+/* a dot for every picture: small squares like her pixels, the one that shows is filled */
+.slides-dots button {
+	width: 14px;
+	height: 14px;
+	padding: 0;
+	background: var(--light);
+	border: 2px solid var(--purple);
+	border-radius: 0;
+	cursor: pointer;
+}
+.slides-dots button:hover { background: var(--face); }
+.slides-dots button[aria-current] { background: var(--purple); }
+.slides-dots button:focus-visible { outline: 2px dashed var(--line); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.slides.is-live .slides-stage figure, .slides.is-live .slides-stage figure.on { transition: none; }
+}
+
+/* ---- good to know ----------------------------------------------------------------------------- */
+
+.facts {
+	display: grid;
+	gap: 10px 34px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin: 0;
+	padding: 0 8px;
+	list-style: none;
+	font-size: 17px;
+}
+
+.facts li::before { content: "◆ "; color: var(--purple); }
+
+/* ---- the roadmap: steps on a line, a square for each; a tick = done, the filled one comes next ------------- */
+
+.roadmap {
+	display: grid;
+	/* two steps show at a time; the others are reached by scrolling sideways. The page opens at
+	   the step that comes next (the small script under the list in index.html), so what was
+	   added before lies to the left. */
+	grid-auto-flow: column;
+	grid-auto-columns: 50%;
+	position: relative;   /* a step's offsetLeft counts from here */
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	overscroll-behavior-x: contain;
+	margin: 0;
+	padding: 4px 0 6px;
+	list-style: none;
+	text-align: center;
+	scrollbar-width: none;   /* no bar: PREV / NEXT under it, or scroll and swipe */
+}
+.roadmap::-webkit-scrollbar { display: none; }
+.roadmap:focus { outline: none; }
+.roadmap:focus-visible { outline: 2px dashed var(--line); outline-offset: 4px; }
+
+/* PREV / NEXT under the roadmap, like under the pictures; only with JavaScript */
+.roadmap-bar { display: none; }
+.roadmap-bar.is-live { display: flex; justify-content: center; gap: 18px; margin-top: 6px; }
+
+.roadmap li { position: relative; padding: 30px 8px 0; scroll-snap-align: start; }
+
+/* the line through the squares */
+.roadmap li::before {
+	content: "";
+	position: absolute;
+	top: 8px;
+	left: 0;
+	right: 0;
+	height: 4px;
+	background: var(--purple);
+}
+.roadmap li:first-child::before { left: 50%; }
+.roadmap li:last-child::before { right: 50%; }
+
+.roadmap li::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: 20px;
+	height: 20px;
+	margin-left: -10px;
+	background: var(--light);
+	border: 4px solid var(--purple);
+}
+.roadmap li.next::after { background: var(--purple); border-color: var(--line); }
+/* done: a white tick of six pixels on purple (the square is 28 pixels with its border) */
+.roadmap li.done::after {
+	background:
+		linear-gradient(#fff, #fff) 5px 11px / 3px 3px no-repeat border-box,
+		linear-gradient(#fff, #fff) 8px 14px / 3px 3px no-repeat border-box,
+		linear-gradient(#fff, #fff) 11px 17px / 3px 3px no-repeat border-box,
+		linear-gradient(#fff, #fff) 14px 14px / 3px 3px no-repeat border-box,
+		linear-gradient(#fff, #fff) 17px 11px / 3px 3px no-repeat border-box,
+		linear-gradient(#fff, #fff) 20px 8px / 3px 3px no-repeat border-box,
+		var(--purple);
+	border-color: transparent;
+	background-clip: border-box;
+}
+
+.roadmap b { display: block; font-size: 20px; }
+.roadmap span { font-size: 16px; opacity: 0.85; }
+
+/* ---- the bottom ------------------------------------------------------------------------------ */
+
+footer {
+	max-width: 1040px;
+	margin: 30px auto 0;
+	padding: 0 20px 30px;
+	text-align: center;
+	font-size: 15px;
+}
+
+footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 8px; }
+footer .soon { opacity: 0.6; }
+
+/* ---- the login page ------------------------------------------------------------------------- */
+
+.login {
+	max-width: 520px;
+	margin: 24px auto 0;
+}
+
+.login p { margin: 0 0 14px; text-align: center; }
+
+.login form { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+.login label { align-self: stretch; font-size: 17px; }
+
+.login input[type="email"], .login input[type="password"], .login input[type="text"] {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+	padding: 9px 12px;
+	background: var(--light);
+	border: 2px solid var(--line);
+	border-radius: 6px;
+	color: var(--ink);
+	font: inherit;
+}
+
+.login input[type="email"]:focus, .login input[type="password"]:focus, .login input[type="text"]:focus { outline: 2px dashed var(--purple); outline-offset: 2px; }
+
+.or {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 18px 0 14px;
+	font-size: 15px;
+}
+
+.or::before, .or::after { content: ""; flex: 1; border-top: 2px solid var(--purple); }
+
+.others { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; }
+
+.login b { overflow-wrap: anywhere; }
+
+.login .switch { margin: 14px 0 0; font-size: 16px; }
+
+#others-box { margin-bottom: 6px; }
+
+/* "Stay logged in": a square box in the game's colours */
+.login label.tick { align-self: center; display: flex; align-items: center; gap: 10px; font-size: 17px; cursor: pointer; }
+.login label.tick input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; background: var(--light); border: 2px solid var(--line); border-radius: 4px; cursor: pointer; }
+.login label.tick input:checked { background: var(--purple); box-shadow: inset 0 0 0 3px var(--light); }
+.login label.tick input:focus-visible { outline: 2px dashed var(--purple); outline-offset: 2px; }
+
+.note {
+	min-height: 1.4em;
+	margin: 14px 0 0;
+	font-size: 16px;
+	text-align: center;
+}
+
+.login .hint { margin-top: 18px; font-size: 15px; opacity: 0.85; }
+
+/* ---- narrow screens ------------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+	.features, .facts { grid-template-columns: 1fr; }
+	.roadmap b { font-size: 18px; }
+	.roadmap span { font-size: 15px; }
+	.window { border-width: 22px; border-image-width: 22px; padding: 0 4px 4px; }
+	.topbar { gap: 12px; }
+	.topbar nav { gap: 12px; }
+	.topbar nav .wide { display: none; }
+}
+
+/* the contact form (contact.html) */
+.login select, .login textarea {
+	display: block;
+	width: 100%;
+	margin-top: 4px;
+	padding: 9px 12px;
+	background: var(--light);
+	border: 2px solid var(--line);
+	border-radius: 6px;
+	color: var(--ink);
+	font: inherit;
+}
+.login textarea { resize: vertical; min-height: 140px; }
+.login select:focus, .login textarea:focus { outline: 2px dashed var(--purple); outline-offset: 2px; }
+.contact { max-width: 600px; }
+.contact .optional { opacity: 0.7; font-size: 15px; }
+.contact .small { font-size: 15px; text-align: left; margin: 0; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* credits.html: role, then name, centred like game credits */
+.credits { text-align: center; }
+.credits h3 { margin-top: 22px; }
