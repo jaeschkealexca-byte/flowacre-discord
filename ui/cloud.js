@@ -171,6 +171,12 @@
 			} else if (name === "image_del") {
 				var paths = (Array.isArray(args.paths) ? args.paths : []).filter(function (x) { return PICTURE.test(String(x)); });
 				r = await storage("DELETE", "object/ticket-images", JSON.stringify({ prefixes: paths }), "application/json");
+			} else if (name === "live_token") {
+				// the live server (godot/utils/live_players.gd) asks Supabase itself who this is
+				var ls = await Flowacre.session();
+				out = ls ? { ok: true, data: ls.access_token } : { ok: false, error: "logged out" };
+				try { done(JSON.stringify(out)); } catch (e) { console.warn("Flowacre: the game did not take the answer", e); }
+				return;
 			} else if (name === "profile_get") {
 				r = await rest("profiles?select=display_name,friend_code,bio,look&limit=1");
 			} else if (name === "profile_set") {

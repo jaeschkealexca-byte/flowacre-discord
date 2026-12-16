@@ -8,7 +8,7 @@
 // Inside Discord:
 //   - the page may only talk to its own address. Discord passes /.proxy/sb/… on to our server
 //     (Supabase), so every request to the server is rewritten to that (fetch and XMLHttpRequest,
-//     also the game's own requests);
+//     also the game's own requests); the live server's WebSocket goes to /.proxy/gs/…;
 //   - nobody types a password: FlowacreDiscord.login() asks Discord for the player (the first
 //     time Discord shows its "Authorize" window), the server function discord-activity finds or
 //     makes their Flowacre account, and the page logs in with the one-time key it answers, the same
@@ -42,6 +42,17 @@
 		}
 		return realFetch.call(this, input, init);
 	};
+	// the live server (godot/utils/live_players.gd): Discord passes /.proxy/gs/… on to it
+	var LIVE = "wss://138-199-207-131.sslip.io";
+	var RealSocket = window.WebSocket;
+	function LiveSocket(url, protocols) {
+		var s = String(url);
+		if (s.indexOf(LIVE) === 0) s = "wss://" + location.host + "/.proxy/gs" + s.slice(LIVE.length);
+		return protocols === undefined ? new RealSocket(s) : new RealSocket(s, protocols);
+	}
+	LiveSocket.prototype = RealSocket.prototype;
+	["CONNECTING", "OPEN", "CLOSING", "CLOSED"].forEach(function (k) { LiveSocket[k] = RealSocket[k]; });
+	window.WebSocket = LiveSocket;
 	var realOpen = XMLHttpRequest.prototype.open;
 	XMLHttpRequest.prototype.open = function (method, url) {
 		var args = Array.prototype.slice.call(arguments);
