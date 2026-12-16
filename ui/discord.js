@@ -53,7 +53,13 @@
 	var ORIGINS = [location.origin, "https://discord.com", "https://discordapp.com", "https://ptb.discord.com",
 		"https://ptb.discordapp.com", "https://canary.discord.com", "https://canary.discordapp.com"];
 	var source = window.parent.opener || window.parent;
-	var sourceOrigin = document.referrer ? document.referrer : "*";
+	// Discord's own page holds this one. The SDK sends to document.referrer, but the start page
+	// (index.html) forwards to play/, so here the referrer is our own start page: then "*".
+	var sourceOrigin = "*";
+	try {
+		var ref = document.referrer ? new URL(document.referrer).origin : "";
+		if (ref && ref !== location.origin) sourceOrigin = document.referrer;
+	} catch (e) { /* stays "*" */ }
 	var waiting = {};
 	var readyNow = false, readyWaiters = [];
 
