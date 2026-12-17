@@ -13,6 +13,8 @@
 //     time Discord shows its "Authorize" window), the server function discord-activity finds or
 //     makes their Flowacre account, and the page logs in with the one-time key it answers, the same
 //     way a mail's link does (Flowacre.useMailLink). The game then starts as on the website.
+//   - the player's Discord profile says what the focus timer does ("Focusing" and the time
+//     left): the game calls FlowacreDiscord.setFocus (godot/utils/discord_presence.gd).
 //
 // The talk with Discord follows Discord's Embedded App SDK (github.com/discord/embedded-app-sdk,
 // src/Discord.ts, 2.5.0): messages [opcode, payload] with the window that holds the page;
@@ -116,6 +118,44 @@
 		});
 	}
 
+	// --- the focus timer on the player's profile -------------------------------------------------
+	// The game says what the focus timer does: godot/utils/discord_presence.gd calls
+	// FlowacreDiscord.setFocus with a JSON text {details, state, start or end in Unix seconds}.
+	// Discord shows the two lines under "Flowacre" on the player's profile and counts the time by
+	// itself (down to an end, up from a start). It needs the scope rpc.activities.write and the
+	// AUTHENTICATE of the login. Discord takes five changes in twenty seconds, so only the newest
+	// goes out, one every four seconds at most.
+	var PRESENCE_GAP = 4000;
+	var presenceAsked = false, presenceOn = false, presenceBusy = false;
+	var presenceWant = null, presenceSent = null;
+
+	function pushPresence() {
+		if (!presenceOn || presenceBusy || presenceWant === null || presenceWant === presenceSent) return;
+		var text = presenceWant, a = null;
+		try { a = JSON.parse(text); } catch (e) { /* not ours */ }
+		if (!a || typeof a !== "object") { presenceSent = text; return; }
+		var activity = { type: 0, details: String(a.details || "") };
+		if (a.state) activity.state = String(a.state);
+		if (a.start || a.end) {
+			activity.timestamps = {};
+			if (a.start) activity.timestamps.start = Math.round(a.start);
+			if (a.end) activity.timestamps.end = Math.round(a.end);
+		}
+		presenceBusy = true;
+		command("SET_ACTIVITY", { activity: activity }).then(function () {
+			presenceSent = text;
+		}, function () {
+			presenceOn = false;   // Discord said no: the game goes on, the profile says "Flowacre"
+		}).then(function () {
+			setTimeout(function () { presenceBusy = false; pushPresence(); }, PRESENCE_GAP);
+		});
+	}
+
+	function setFocus(text) {
+		presenceWant = String(text);
+		pushPresence();
+	}
+
 	// --- the login ------------------------------------------------------------------------------
 	function say(text) {
 		var box = document.getElementById("fa-discord-note");
@@ -135,9 +175,23 @@
 		not_set_up: "Flowacre is not ready in Discord yet."
 	};
 
+	// The login (identify, email) and the line on the profile (rpc.activities.write, see below) are
+	// asked together. A player who says no to that, or a Discord that does not know the scope, is
+	// asked for the login alone: the game runs the same, the profile then only says "Flowacre".
+	async function authorize() {
+		var ask = { client_id: CLIENT_ID, response_type: "code", state: "", prompt: "none" };
+		try {
+			var a = await command("AUTHORIZE", Object.assign({ scope: ["identify", "email", "rpc.activities.write"] }, ask));
+			presenceAsked = true;
+			return a;
+		} catch (e) {
+			return command("AUTHORIZE", Object.assign({ scope: ["identify", "email"] }, ask));
+		}
+	}
+
 	async function login() {
 		await ready();
-		var auth = await command("AUTHORIZE", { client_id: CLIENT_ID, response_type: "code", state: "", prompt: "none", scope: ["identify", "email"] });
+		var auth = await authorize();
 		var r = await fetch(SERVER + "/functions/v1/discord-activity", {
 			method: "POST",
 			headers: { "apikey": Flowacre.key, "Content-Type": "application/json" },
@@ -154,7 +208,11 @@
 			say("Could not log in with Discord. Please close Flowacre and open it again.");
 			return new Promise(function () {});
 		}
-		try { await command("AUTHENTICATE", { access_token: j.discord_token }); } catch (e) { /* the game runs without it */ }
+		try {
+			await command("AUTHENTICATE", { access_token: j.discord_token });
+			presenceOn = presenceAsked;
+			pushPresence();
+		} catch (e) { /* the game runs without it */ }
 	}
 
 	var once = null;
@@ -170,6 +228,7 @@
 			});
 			return once;
 		},
-		command: command
+		command: command,
+		setFocus: setFocus
 	};
 })();
