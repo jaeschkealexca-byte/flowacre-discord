@@ -103,7 +103,7 @@
 		var w = p.nonce && waiting[p.nonce];
 		if (!w) return;
 		delete waiting[p.nonce];
-		if (p.evt === "ERROR") w.reject(new Error((p.data && p.data.message) || "Discord said no"));
+		if (p.evt === "ERROR") w.reject(new Error(((p.data && p.data.code) ? p.data.code + " " : "") + ((p.data && p.data.message) || "Discord said no")));
 		else w.resolve(p.data);
 	});
 
@@ -126,6 +126,19 @@
 	// AUTHENTICATE of the login. Discord takes five changes in twenty seconds, so only the newest
 	// goes out, one every four seconds at most.
 	var PRESENCE_GAP = 4000;
+	// While the profile line is new (17 Dec 2026): what Discord answered goes into the server's log,
+	// because nobody can look into the page inside Discord. A request without a code to the login
+	// function, which refuses it; its address (with the note: no name, no id, no token) stays in
+	// the function's log. At most eight a visit. TAKE OUT AGAIN once the line works.
+	var notes = 0;
+	function note(what) {
+		if (notes >= 8) return;
+		notes += 1;
+		try {
+			realFetch.call(window, PROXY + "/functions/v1/discord-activity?note=" + encodeURIComponent(String(what).slice(0, 150)),
+				{ method: "POST", headers: { "apikey": (window.Flowacre && Flowacre.key) || "", "Content-Type": "application/json" }, body: "{}" }).catch(function () {});
+		} catch (e) { /* only a note */ }
+	}
 	var presenceAsked = false, presenceOn = false, presenceBusy = false;
 	var presenceWant = null, presenceSent = null;
 
@@ -143,8 +156,10 @@
 		}
 		presenceBusy = true;
 		command("SET_ACTIVITY", { activity: activity }).then(function () {
+			if (presenceSent === null) note("set ok " + JSON.stringify(activity));
 			presenceSent = text;
-		}, function () {
+		}, function (e) {
+			note("set no: " + (e && e.message) + " " + JSON.stringify(activity));
 			presenceOn = false;   // Discord said no: the game goes on, the profile says "Flowacre"
 		}).then(function () {
 			setTimeout(function () { presenceBusy = false; pushPresence(); }, PRESENCE_GAP);
@@ -152,6 +167,7 @@
 	}
 
 	function setFocus(text) {
+		if (presenceWant === null) note("game called, on=" + presenceOn + " asked=" + presenceAsked);
 		presenceWant = String(text);
 		pushPresence();
 	}
@@ -183,8 +199,10 @@
 		try {
 			var a = await command("AUTHORIZE", Object.assign({ scope: ["identify", "email", "rpc.activities.write"] }, ask));
 			presenceAsked = true;
+			note("authorize with the profile line: yes");
 			return a;
 		} catch (e) {
+			note("authorize with the profile line: no: " + (e && e.message));
 			return command("AUTHORIZE", Object.assign({ scope: ["identify", "email"] }, ask));
 		}
 	}
@@ -209,10 +227,11 @@
 			return new Promise(function () {});
 		}
 		try {
-			await command("AUTHENTICATE", { access_token: j.discord_token });
+			var who = await command("AUTHENTICATE", { access_token: j.discord_token });
+			note("authenticate ok, scopes: " + ((who && who.scopes) || []).join(" "));
 			presenceOn = presenceAsked;
 			pushPresence();
-		} catch (e) { /* the game runs without it */ }
+		} catch (e) { note("authenticate no: " + (e && e.message)); /* the game runs without it */ }
 	}
 
 	var once = null;
