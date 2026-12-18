@@ -149,6 +149,17 @@ section.window { margin-top: 34px; }
 	border-radius: 4px;
 	font-size: 15px;
 }
+/* "Alpha 1" in the badge stands out: the game is an early version (Alex, 18 Dec 2026) */
+.badge b {
+	display: inline-block;
+	margin: 0 6px 0 -8px;
+	padding: 0 8px;
+	background: var(--purple);
+	color: var(--light);
+	border-radius: 2px;
+	font-size: 18px;
+	letter-spacing: 1px;
+}
 
 .hero .start { margin: 30px 0 10px; }
 

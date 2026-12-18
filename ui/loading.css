@@ -49,3 +49,11 @@ body { background-color: #b3bdf2; color: #46305a; }
 	font-family: inherit;
 	margin-top: 20px;
 }
+
+/* Turning a phone or tablet (ui/turn.js): the canvas never wider or taller than the screen, so
+   Safari has no reason to zoom the page out after a turn. */
+html, body { width: 100%; height: 100%; overflow: hidden; }
+#canvas { max-width: 100vw !important; max-height: 100vh !important; object-fit: contain; }
+@supports (height: 100dvh) {
+	#canvas { max-height: 100dvh !important; }
+}
