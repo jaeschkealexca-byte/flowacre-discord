@@ -275,7 +275,8 @@
 		guildId: q.get("guild_id"),
 		channelId: q.get("channel_id"),
 		login: function () {
-			if (!once) once = login().catch(function () {
+			if (!once) once = login().catch(function (e) {
+				note("login no: " + (e && e.message));
 				say("Discord did not let Flowacre log in. Please close Flowacre and open it again.");
 				return new Promise(function () {});
 			});
