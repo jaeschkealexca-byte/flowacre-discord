@@ -130,6 +130,9 @@
 	// because nobody can look into the page inside Discord. A request without a code to the login
 	// function, which refuses it; its address (with the note: no name, no id, no token) stays in
 	// the function's log. At most eight a visit. TAKE OUT AGAIN once the line works.
+	// Since 18 Dec 2026 (a new player: "it isn't loading for me") also how a visit starts (desktop
+	// or phone), an error of the page, and a game that is not there a minute after the login (how
+	// far its loading bar got), so a game that does not load in Discord can be found.
 	var notes = 0;
 	function note(what) {
 		if (notes >= 8) return;
@@ -164,6 +167,34 @@
 		}).then(function () {
 			setTimeout(function () { presenceBusy = false; pushPresence(); }, PRESENCE_GAP);
 		});
+	}
+
+	// errors of the page (the first two of a visit)
+	var errorsNoted = 0;
+	function noteError(what) {
+		if (errorsNoted >= 2) return;
+		errorsNoted += 1;
+		note("page error: " + what);
+	}
+	window.addEventListener("error", function (e) {
+		var where = String((e && e.filename) || "").split("/").pop().split("?")[0];
+		noteError(String((e && e.message) || "?") + (where ? " @" + where + ":" + (e.lineno || 0) : ""));
+	});
+	window.addEventListener("unhandledrejection", function (e) {
+		var r = e && e.reason;
+		noteError(String((r && r.message) || r || "?"));
+	});
+
+	// a minute after the login the game should be there (it calls setFocus as it starts)
+	function checkLoaded() {
+		setTimeout(function () {
+			if (presenceWant !== null) return;
+			var bar = document.getElementById("status-progress");
+			var pct = bar && bar.max ? Math.round(100 * bar.value / bar.max) + "%" : "?";
+			var status = document.getElementById("status");
+			var shown = status ? getComputedStyle(status).display !== "none" && getComputedStyle(status).visibility !== "hidden" : false;
+			note("no game a minute after the login, loading " + pct + (shown ? "" : ", loading screen gone"));
+		}, 60000);
 	}
 
 	function setFocus(text) {
@@ -208,6 +239,7 @@
 	}
 
 	async function login() {
+		note("open on " + platform + (q.get("mobile_app_version") ? " app " + q.get("mobile_app_version") : ""));
 		await ready();
 		var auth = await authorize();
 		var r = await fetch(SERVER + "/functions/v1/discord-activity", {
@@ -223,9 +255,11 @@
 		}
 		var done = await Flowacre.useMailLink({ hash: j.token_hash, type: "email" });
 		if (!done.ok) {
+			note("login link no");
 			say("Could not log in with Discord. Please close Flowacre and open it again.");
 			return new Promise(function () {});
 		}
+		checkLoaded();
 		try {
 			var who = await command("AUTHENTICATE", { access_token: j.discord_token });
 			note("authenticate ok, scopes: " + ((who && who.scopes) || []).join(" "));
